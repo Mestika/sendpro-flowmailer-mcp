@@ -50,6 +50,16 @@ npm run build
 node dist/index.js
 ```
 
+## Agent Skill
+
+Install the optional skill for agents that support [Agent Skills](https://agentskills.io/):
+
+```bash
+npx skills add Mestika/sendpro-flowmailer-mcp --skill sendpro-flowmailer
+```
+
+The skill guides use of the MCP tools; it does not install or configure the server. Set up the server and credentials in your MCP client as described below.
+
 ## Configuration
 
 Set credentials through your MCP client config, shell environment, or a local `.env` file.

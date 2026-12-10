@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 This project follows semantic versioning where practical.
 
+## Unreleased
+
+- Added an installable agent skill for using the SendPro/FlowMailer MCP server.
+
 ## 1.0.0 - 2026-05-20
 
 - Declared the npm-installed MCP server stable for current read-only SendPro/FlowMailer use.
