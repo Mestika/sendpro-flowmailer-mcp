@@ -75,6 +75,12 @@ Set credentials through your MCP client config, shell environment, or a local `.
 | `SENDPRO_AUTH_BASE_URL` | No | `https://login.flowmailer.net` | OAuth base URL. |
 | `SENDPRO_API_MEDIA_TYPE` | No | `application/vnd.flowmailer.v1.12+json` | SendPro vendor media type. |
 
+The [current API reference](https://flowmailer.com/apidoc/sendpro-api.html) specifies
+`application/vnd.flowmailer.v1.16+json`. Set `SENDPRO_API_MEDIA_TYPE` to that value
+to request version 1.16. The default remains 1.12 for existing installations; version
+1.16 request handling is covered by simulated tests but has not been verified against
+a live SendPro account.
+
 Legacy aliases are supported:
 
 | Current | Spotler alias | Legacy FlowMailer alias |
@@ -187,8 +193,8 @@ Read tools:
 | `flowmailer_get_message` | Gets one message by id. |
 | `flowmailer_get_message_archive` | Gets archived content metadata for a message. |
 | `flowmailer_get_message_error_archive` | Gets archived error content for a message. |
-| `flowmailer_get_recipient` | Gets recipient information. |
-| `flowmailer_list_resource` | Lists common resources such as flows, templates, sender domains, sources, and stats. |
+| `flowmailer_get_recipient` | Gets recipient information; `includeRemoved: true` includes removed filter records. |
+| `flowmailer_list_resource` | Lists common resources such as credits, inbound domains, flows, templates, and stats. |
 
 Write tools, only when `SENDPRO_READ_ONLY=false`:
 
@@ -199,6 +205,13 @@ Write tools, only when `SENDPRO_READ_ONLY=false`:
 | `flowmailer_resend_message` | Resends a message by id. |
 
 The tool names currently retain the FlowMailer prefix because the public SendPro API and media types still use FlowMailer naming in several places. Package names and documentation use both SendPro and FlowMailer for discoverability.
+
+Use `flowmailer_request` for additional parameters and operations, including the
+credits `interval` query, inbound domains `source_id` matrix filter, batch message
+submission, inbound domain creation, and message rescheduling. Write requests
+remain blocked in read-only mode. See the [API reference](https://flowmailer.com/apidoc/sendpro-api.html)
+and the [recipient history and rescheduling update](https://sendpro.spotler.help/hc/en-gb/articles/36065136508690-Product-update-3-10-11-June-2026)
+for the supported fields and endpoint details.
 
 ## Examples
 
@@ -225,6 +238,15 @@ List flows through the convenience tool:
 ```json
 {
   "resource": "flows"
+}
+```
+
+Include removed recipient filter records with `flowmailer_get_recipient`:
+
+```json
+{
+  "recipient": "recipient@example.com",
+  "includeRemoved": true
 }
 ```
 
