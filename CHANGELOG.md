@@ -6,6 +6,8 @@ This project follows semantic versioning where practical.
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-10
+
 - Added credits, inbound domains, batch submission, and rescheduling endpoints to the catalogue.
 - Added removed recipient filter history and convenience access to credits and inbound domains.
 - Added simulated API 1.16 compatibility tests while retaining the 1.12 default.
