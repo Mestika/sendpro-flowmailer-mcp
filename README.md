@@ -77,9 +77,10 @@ Set credentials through your MCP client config, shell environment, or a local `.
 
 The [current API reference](https://flowmailer.com/apidoc/sendpro-api.html) specifies
 `application/vnd.flowmailer.v1.16+json`. Set `SENDPRO_API_MEDIA_TYPE` to that value
-to request version 1.16. The default remains 1.12 for existing installations; version
-1.16 request handling is covered by simulated tests but has not been verified against
-a live SendPro account.
+to request version 1.16. The default remains 1.12 for existing installations. Selected
+read-only calls have been verified against a live 1.16 sandbox: recipient lookup,
+credits, inbound domains, and message listing. The synthetic recipient had no removed
+filter records, and write operations were not tested live.
 
 Legacy aliases are supported:
 
