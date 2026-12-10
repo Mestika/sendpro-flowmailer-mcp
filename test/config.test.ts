@@ -32,6 +32,15 @@ describe("loadConfig", () => {
     expect(config.readOnly).toBe(true);
   });
 
+  test("accepts the documented API 1.16 media type override", () => {
+    const config = loadConfig({
+      ...baseEnv,
+      SENDPRO_API_MEDIA_TYPE: "application/vnd.flowmailer.v1.16+json"
+    });
+
+    expect(config.apiMediaType).toBe("application/vnd.flowmailer.v1.16+json");
+  });
+
   test("accepts false-like read-only values", () => {
     const config = loadConfig({
       ...baseEnv,

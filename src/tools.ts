@@ -81,12 +81,14 @@ const archiveSchema = z.object({
 
 const recipientSchema = z.object({
   accountId: accountIdSchema,
-  recipient: z.string().min(1)
+  recipient: z.string().min(1),
+  includeRemoved: z.boolean().optional().describe("Include removed recipient filter history when supported by SendPro.")
 });
 
 const listResourceSchema = z.object({
   accountId: accountIdSchema,
   resource: z.enum([
+    "credits",
     "event_flow_rules",
     "event_flow_rules/hierarchy",
     "event_flows",
@@ -94,6 +96,7 @@ const listResourceSchema = z.object({
     "flow_rules",
     "flow_templates",
     "flows",
+    "inbound_domains",
     "message_events",
     "message_hold",
     "messagestats",
@@ -222,7 +225,8 @@ export function createToolHandlers(client: FlowMailerClient, config: FlowMailerC
         await client.request({
           method: "GET",
           path: "/{account_id}/recipient/{recipient}".replace("{recipient}", encodeURIComponent(args.recipient as string)),
-          accountId: args.accountId as string | undefined
+          accountId: args.accountId as string | undefined,
+          query: { include_removed: args.includeRemoved as boolean | undefined }
         })
       ),
     flowmailer_list_resource: async (args) =>
@@ -324,14 +328,14 @@ function getToolDefinitions(options: { readOnly: boolean }): ToolDefinition[] {
     {
       name: "flowmailer_get_recipient",
       title: "Get Recipient",
-      description: "Get SendPro recipient information.",
+      description: "Get SendPro recipient information, optionally including removed filter history.",
       inputSchema: recipientSchema,
       readOnly: true
     },
     {
       name: "flowmailer_list_resource",
       title: "List FlowMailer Resource",
-      description: "List common account resources such as flows, templates, sources, sender domains, or stats.",
+      description: "List common account resources such as credits, inbound domains, flows, templates, or stats.",
       inputSchema: listResourceSchema,
       readOnly: true
     }
@@ -402,6 +406,7 @@ function assertWritable(config: FlowMailerConfig): void {
 }
 
 const KNOWN_ENDPOINTS: KnownEndpoint[] = [
+  { method: "GET", path: "/{account_id}/credits", description: "Get time-based credit usage for the account", mutates: false },
   { method: "GET", path: "/{account_id}/event_flow_rules", description: "Get flow rule list for all event flows", mutates: false },
   { method: "GET", path: "/{account_id}/event_flow_rules/hierarchy", description: "Get hierarchical flow rule list for all event flows", mutates: false },
   { method: "GET", path: "/{account_id}/event_flows", description: "List event flows per account", mutates: false },
@@ -424,17 +429,22 @@ const KNOWN_ENDPOINTS: KnownEndpoint[] = [
   { method: "GET", path: "/{account_id}/flows/{flow_id}/rule", description: "Get flow conditions for a flow", mutates: false },
   { method: "PUT", path: "/{account_id}/flows/{flow_id}/rule", description: "Set conditions for a flow", mutates: true },
   { method: "GET", path: "/{account_id}/flows/{flow_id}/stats", description: "Get time-based message statistics for a flow", mutates: false },
+  { method: "GET", path: "/{account_id}/inbound_domains", description: "List inbound domains", mutates: false },
+  { method: "POST", path: "/{account_id}/inbound_domains", description: "Create an inbound domain", mutates: true },
   { method: "GET", path: "/{account_id}/message_events", description: "List message events", mutates: false },
   { method: "GET", path: "/{account_id}/message_hold", description: "List messages which could not be processed", mutates: false },
   { method: "GET", path: "/{account_id}/message_hold/{message_id}", description: "Get a held message by id", mutates: false },
   { method: "GET", path: "/{account_id}/messages", description: "List messages", mutates: false },
   { method: "POST", path: "/{account_id}/messages/simulate", description: "Simulate an email or SMS message", mutates: true },
   { method: "POST", path: "/{account_id}/messages/submit", description: "Send an email or SMS message", mutates: true },
+  { method: "POST", path: "/{account_id}/messages/submitbatch", description: "Submit a batch of messages", mutates: true },
   { method: "GET", path: "/{account_id}/messages/{message_id}", description: "Get message by id", mutates: false },
   { method: "GET", path: "/{account_id}/messages/{message_id}/archive", description: "List archived message content", mutates: false },
   { method: "GET", path: "/{account_id}/messages/{message_id}/archive/{flow_step_id}/attachment/{content_id}", description: "Fetch an archived attachment", mutates: false },
   { method: "GET", path: "/{account_id}/messages/{message_id}/error_archive", description: "Get message error archive", mutates: false },
   { method: "POST", path: "/{account_id}/messages/{message_id}/resend", description: "Resend message by id", mutates: true },
+  { method: "POST", path: "/{account_id}/messages/{message_id}/rescheduleNow", description: "Reschedule a deferred message for immediate delivery", mutates: true },
+  { method: "POST", path: "/{account_id}/messages/{message_id}/reschedule_now", description: "Reschedule a deferred message for immediate delivery", mutates: true },
   { method: "GET", path: "/{account_id}/messagestats", description: "Get time-based message statistics for the account", mutates: false },
   { method: "GET", path: "/{account_id}/recipient/{recipient}", description: "Get information about a recipient", mutates: false },
   { method: "GET", path: "/{account_id}/recipient/{recipient}/messages", description: "List messages per recipient", mutates: false },
